@@ -173,3 +173,11 @@ Note, the concept of "attachpoints" is absent.  Instead, objecs themselves shoul
       },
   };
 #+END_SRC
+
+* other notes
+In situations where data being described is intended to be uploaded as a uniform or attribute, the information is structured like so:
+{type:"type_hint", "data":some_value}
+
+In some cases, it may be obvious that there should only be, say, Float32Arrays or Float16Arrays, but in the interest of flexibility, this format should be used consistently for things that need to be uploaded to the GPU.  Essentially the type hint means that the data would be used to populate something like a class, and that there are different implied fields that are associated to it.
+
+Now, for scalar values, it is likely not worth it to base64 encode them. As such, it may be best to just give them the type "Number" or "scalar" or something, and let JavaScript coerce it into the right shape.
