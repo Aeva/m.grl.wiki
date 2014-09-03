@@ -123,7 +123,7 @@ Note, the concept of "attachpoints" is absent.  Instead, objecs themselves shoul
                   // other uniforms
                   "some_var" : { 
                       "type" : "Number",
-                      "value" : 14900.0,
+                      "data" : 14900.0,
                   }
               },
   
