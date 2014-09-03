@@ -73,8 +73,9 @@ Note, the concept of "attachpoints" is absent.  Instead, objecs themselves shoul
           "object_name" : {
               // Vertex groups are used to map vertices to bone data and
               // weights.  A vertex group may correspond to zero to four
-              // bones.  There must be at least one vertex group - a
-              // 'default' group may be generated if necessary.
+              // bones.  It is acceptable for there to be no assigned
+              // groups, at which point the object is an 'empty', but
+              // can be used as an attachpoint.
               "groups" : {
                   // Unsure if they need to be named groups - an array
                   // might make more sense.
@@ -91,6 +92,11 @@ Note, the concept of "attachpoints" is absent.  Instead, objecs themselves shoul
                       "bones" : ["bone1", "bone3"],
                   },
               },
+
+              // The parent attribute is used to indicate that the
+              // object's MV matrix is determined by an associated bone.
+              // This property is optional and may be omitted.
+              "parent" : "bone_name"
               
               // 'State' variables are uniform vars and textures associated
               // with an object.  State variables can be accessed at run
