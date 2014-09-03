@@ -160,7 +160,7 @@ Note, the concept of "attachpoints" is absent.  Instead, objecs themselves shoul
       // the same image for some reason, it only needs to be stored in
       // memory once by the engine.
       "packed_data" : {
-          "831afb1be63c21f215df92;17656e75fb" : "base64blob",
+          "831afb1be63c21f215df9217656e75fb" : "base64blob",
       },
   
       
