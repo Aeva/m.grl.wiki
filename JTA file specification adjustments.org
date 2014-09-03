@@ -1,0 +1,164 @@
+* quick warning
+This doesn't actually describe the specification currently in use, but rather documents how it might be in the future.
+
+* alternate spec
+#+BEGIN_SRC javascript
+  var model = {
+      // This example describes the structure of a JTA file.  JTA files
+      // should be valid JSON, however.  JavaScript formatting is used
+      // here to allow for comments.
+      
+  
+      // This section would contain metadata pertaining to the file eg
+      // CC license, authorship information, etc.
+      "meta" : {
+          "author" : "Aeva Palecek",
+          "url" : "https://github.com/aeva/m.grl",
+          "title" : "jta file example",
+          "license" : "http://creativecommons.org/publicdomain/zero/1.0/",
+      },
+      
+  
+      // Multiple objects may be defined per model, but only one VBO
+      // will be generated per model.  They will have their own element
+      // arrays, however.  Note that all floats will be converted to
+      // Float32s at runtime, as javascript lacks a Float16Array type.
+      
+      // Float16 is the default storage type, though if the application
+      // requires higher precision, the data may be saved as Float32
+      // instead.
+      "attributes" : {
+          "position" : {
+              // Always present.
+              "type" : "Array",
+              "hint" : "Float16Array",
+              "item" : 3, // vec3
+              "data" : "", // base64 encoded binary array
+          },
+          "tcoord" : {
+              // Maybe make this optional?  Also, Given that this stores
+              // tcoord information for ALL objects in the model, an
+              // export option may allow for everything to be stored in
+              // a megatexture... this attr array would be used in
+              // either case, but the way the data is stored is up to
+              // the exporter.  Packed scene-dependent megatextures
+              // sounds like maybe the only practical use for packed
+              // textures here...
+              "type" : "Array",
+              "hint" : "Float16Array",
+              "item" : 2, // vec2
+              "data" : "", // base64 encoded binary array
+          },
+          "weights" : {
+              // Only provided when bones are present, engine should
+              // default this value to all 0s if it is not present.
+              "type" : "Array",
+              "hint" : "Float16Array",
+              "item" : 4, // vec4 
+              "data" : "", // base64 encoded binary array
+          },
+      },
+      
+  
+      // State objects.  Note that when loaded up, the entire model
+      // gains an implicit modelview matrix; so everything can be moved
+      // as a group, or the different parts can be accessed separately
+      // within that.  Objects also get implicit matricies.
+      "objects" : {
+          "object_name" : {
+              // Vertex groups are used to map vertices to bone data and
+              // weights.  A vertex group may correspond to zero to four
+              // bones.  There must be at least one vertex group - a
+              // 'default' group may be generated if necessary.
+              "groups" : {
+                  // Unsure if they need to be named groups - an array
+                  // might make more sense.
+                  "name" : {
+                      "faces" : {
+                          // Element index array.
+                          "type" : "Array",
+                          "hint" : "Int16Array", // or something
+                          "item" : 1, // int
+                          "data" : "", // base64 encoded binary array
+                      },
+                      // This tells us which bones correspond to which
+                      // 'slot' in the weights item.
+                      "bones" : ["bone1", "bone3"],
+                  },
+              },
+              
+              // 'State' variables are uniform vars and textures associated
+              // with an object.  State variables can be accessed at run
+              // time for further customization.  It may make more sense to
+              // move this block into the "groups" section...?
+              "state" : {
+                  // examples of texture uniforms
+                  "texture" : {
+                      "type" : "Sampler2D",
+                      "uri" : "ref:texturename.png",
+                  },
+                  "normal" : {
+                      "type" : "Sampler2D",
+                      "uri" : "packed:831afb1be63c21f215df9217656e75fb",
+                  },
+                  "whatever" : {
+                      "type" : "SamplerCube",
+                      // presumably different uri fields for each face, but
+                      // I'm not sold on this being in the spec unless
+                      // blender has support for sampler cubes in a way that
+                      // the exporter would find meaningful.
+                  },
+                  
+                  // other uniforms
+                  "some_var" : { 
+                      "type" : "Number",
+                      "value" : 14900.0,
+                  }
+              },
+  
+              // Extra information.  For example, to indicate that a
+              // particular object is used for physics calculation, or
+              // has some other property associated to it that has
+              // nothing to do with the GPU.  This part is intentionally
+              // left unstructured.
+              "extra" : {
+              },
+          },
+      },
+      
+      
+      // named bones - matricies and the likes for animation - and
+      // possibly keyframes and other animation info.
+      "bones" : {
+          "bone1" : {
+              // Leaving this open ended right now because I need to go
+              // back through my notes.  My suspicion is that this will
+              // be an object containing an array of 4x4 matrices, and
+              // some data describing animation pacing.  It would nice
+              // to be able to give different loops and animation
+              // lengths per bone (eg, so a scene could have trees
+              // swaying, but also have a water wheel moving at a
+              // different rate).  Depends on how hard it would be to
+              // set this up in blender.
+          }
+      },
+      
+      
+      // Here is where to store images may be embedded.  The 'key' is an
+      // md5 checksum of the file, so that if multiple model files pack
+      // the same image for some reason, it only needs to be stored in
+      // memory once by the engine.
+      "packed_data" : {
+          "831afb1be63c21f215df92;17656e75fb" : "base64blob",
+      },
+  
+      
+      // Extra data that might need to be associated with the file, but
+      // has nothing to do with the main spec.  For example, indicating
+      // where a particle effect should happen, or attaching a script,
+      // or a hint for physics, weather, etc - stuff that isn't sent to
+      // the GPU, but would be helpful to give to the game engine.
+      "extra" = {
+      },
+  };
+#+END_SRC
