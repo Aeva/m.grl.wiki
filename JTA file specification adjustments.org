@@ -185,8 +185,11 @@ Vertices in a face are ordered counter clockwise to indicate facing to be consis
 
 As for per-vertex normals, I think they should be calculated at load time ([[https://math.stackexchange.com/questions/305642/how-to-find-surface-normal-of-a-triangle][more information on how to do this here]]).  This has the benefit of reducing information that has to be sent over the network, whereas the tradeoff is increasing the complexity of libraries that use jta files.  Performance loss is overall minimal since this only needs to be calculated at load time, and the overall computation is simple.
 
+An option for smooth normals should exist, probably on either the vertex group or the object itself.  This should be whatever makes more sense in blender.
+
 ** empties and attach points
 The concept of "attach points" is absent from the file format.  Instead, a given model instance may be parented to one of the objects in another model instance.  Empty objects are allowed, which may be parented to bones. While empties do not display anything on their own, they allow potentially unrelated entities to be parented to a model's aramature.  An example of this is if a player lifts up an entity in a room (such as another player) - the player can be shown as carrying that entity in a way respective to the player's animation.
 
 ** skeletal animation
 While the specifics are at the moment not defined here, there are two ways in which armature may be used to animate a model.  The first way is for objects to be parented to a bone - in which case the object is influenced by the bone's transformation matrix.  The second way is for verticies to be influenced by up to four bones (via the 'weights' attribute).  The relevant transformation matrices are provided to the shader program at run time via uniform vars, and the weights attribute is used to interpolate the correct result.  (Eg, the matricies are applied individually and their results are mixed, unless this ends up being a bad idea).
+
