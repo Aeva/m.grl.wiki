@@ -39,6 +39,9 @@ To associate animated model data to pose bones:
  - If no animation is playing, the identity matrix is used for all
    pose bones.
 
+** Interpolating between keyframes and weights
+It is said that linear interpolation between matricies will cause artifacts.  I have a hunch that it wouldn't be horrible to determine the (up to) eight different possible vertex transforms, mix them in accordance to bone weights, and then mix between the two resulting points in accordance to progression between keyframes.
+
 ** Accessing animation data in Blender
 For one, we're accessing blender's "object" entry for the rig, not the
 armature data.  So using Mr. Squeegeefeet as an example:
