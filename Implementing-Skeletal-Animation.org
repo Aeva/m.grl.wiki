@@ -172,20 +172,14 @@ that is even a good idea.
  - Vertex weight information - how to I find that?
 
 *** relevant docs
-Pose (bpy_struct)
-http://www.blender.org/documentation/blender_python_api_2_71_0/bpy.types.Pose.html
+[[http://www.blender.org/documentation/blender_python_api_2_71_0/bpy.types.Pose.html][Pose (bpy_struct)]]
 
-PoseBone (bpy_struct)
-http://www.blender.org/documentation/blender_python_api_2_71_0/bpy.types.PoseBone.html?highlight=posebone
+[[http://www.blender.org/documentation/blender_python_api_2_71_0/bpy.types.PoseBone.html?highlight=posebone][PoseBone (bpy_struct)]]
 
-Keyframe (bpy_struct)
-http://www.blender.org/documentation/blender_python_api_2_71_0/bpy.types.Keyframe.html
+[[http://www.blender.org/documentation/blender_python_api_2_71_0/bpy.types.Keyframe.html][Keyframe (bpy_struct)]]
 
-Utility function for converting between coordinate spaces:
-http://www.blender.org/documentation/blender_python_api_2_70_release/bpy.types.Object.html?highlight=convert_space#bpy.types.Object.convert_space
+[[http://www.blender.org/documentation/blender_python_api_2_70_release/bpy.types.Object.html?highlight=convert_space#bpy.types.Object.convert_space][Utility function for converting between coordinate spaces]]
 
-Setting current keyframe:
-https://blender.stackexchange.com/questions/8387/how-to-get-keyframe-data-from-python
+[[https://blender.stackexchange.com/questions/8387/how-to-get-keyframe-data-from-python][Setting current keyframe]]
 
-Getting a list of keyframe markers:
-http://blenderscripting.blogspot.com/2013/06/keyframes-and-timeline-markers.html
+[[http://blenderscripting.blogspot.com/2013/06/keyframes-and-timeline-markers.html][Getting a list of keyframe markers]]
