@@ -1,0 +1,191 @@
+* Animation Documentation
+This page proposes how skeletal animation be implemented in M.GRL, and
+contains my notes on how implementation might work, code fragments,
+and a partial conversation transcript.
+
+** Terminology
+In M.GRL parlance:
+
+ - A keyframe is a dictionary of bone names to transformation
+   matrices, and other metadata (frame's duration, interpolation
+   method, so on.).
+
+ - An Animation is a list of keyframes, and possibly other metadata
+   (loop, play next, etc)
+
+** Vertex data to pose bones
+To associate animated model data to pose bones:
+
+ - The agregate model data (VBO) has an additional attribute array,
+   which is a vec4 containing bone weights.
+
+ - Therefor, a vertex can have a maximum of four bones influencing it.
+
+ - Bone weights are expressed as values between 0.0 and 1.0, and may
+   be normalized on the vertex shader if necessary.  In the special
+   case that the weights are all 0.0, then the influencing matrix is
+   assumed to be the identity matrix.
+
+ - The agregate model data is divided into "pose sets", which are
+   element arrays that also have a "bones" property, which is a list
+   of bone names corresponding to the pose bones in the keyframe data.
+   This list may be 0-4 items long.
+
+ - At render time, eight matricies will be provided representing the
+   pose bones as uniform variables.  These matricies are four pairs
+   representing the four pose bones from the last key frame and the
+   four from the next.
+
+ - If no animation is playing, the identity matrix is used for all
+   pose bones.
+
+** Accessing animation data in Blender
+For one, we're accessing blender's "object" entry for the rig, not the
+armature data.  So using Mr. Squeegeefeet as an example:
+
+>> bpy.data.objects['rig'].pose.bones['eye.L'].matrix
+
+... provides the final transform for a given bone, as expressed in the
+armature's local coordinates.
+
+As the vertex is in its mesh object's coordinate space, one needs to
+convert them both to world coordinates.  According to Bassam, this
+would look something like:
+
+ > pose.bones[bone].matrix * armature_object.matrix * mesh_object.matrix.inverse()
+
+Which looks like it would put the pose into the object's local
+coordinates.
+
+A simple shortcut here is if the objects in question and the armature
+object all have the same transform matrix, one does not need to
+convert between coordinate spaces.
+
+--> It seems sensible then to convert everything to Blender's world
+coordinates, which in turn become the model's local coordinates in
+M.GRL.  In which case, the code probably looks more like:
+
+ > rig = bpy.data.objects['rig']
+ > bone_matrix = rig.pose.bones['eye.L'].matrix * rig.matrix_world
+ > vertex = [wherever vertex.co is] * mesh.object.matrix
+
+*** conversation reference (partial transcript)
+According to Bassam, since we're working per vertex:
+
+Bassam:
+ - pose.bones[bone].matrix is in the armature object space
+
+ - vertex.co is in the mesh's object space
+
+ - so
+
+ - pbone.matrix*object.matrix gives you world space for the bone
+
+ - and then to get it into object space for the mesh you need
+
+ - pbone.matrix * armature_object.matrix * mesh_object.matrix.inverse()
+
+ - now, here is where it could be fun:
+
+ - if you can guarantee that the mesh and armature objects have the
+   same transformation in world space
+
+ - you could just grab the pbone.matrix and not have to do any matrix
+   math
+
+ - not that it's that hard; but it could mean your code runs a bit
+   faster
+
+ - now likely if it's an armature animation, you need also to get the
+   rest pose of bone, because you are looking at changes not just the
+   current transform
+
+ - so
+
+ - in the case of one bone influence that's pretty easy
+
+Aeva:
+ - so, if my exporter copies both and applies their transforms before
+   reading and deleting the copies...?
+
+Bassam:
+ - yeah
+
+ - exactly
+
+*** list of frame markers in Blender
+#+BEGIN_SRC python
+import bpy
+ 
+scene = bpy.context.scene
+ 
+fps = scene.render.fps
+fps_base = scene.render.fps_base
+ 
+def frame_to_time(frame_number):
+raw_time = (frame_number - 1) / fps
+return round(raw_time, 3)
+ 
+# key frames, try this with location
+# keyframes on a cube
+print('---')
+for key in bpy.data.actions[0].fcurves:
+for marker in key.keyframe_points:
+frame = marker.co.x
+frame_time = frame_to_time(frame)
+print(frame, frame_time)
+break
+ 
+# time line markers
+for k, v in scene.timeline_markers.items():
+frame = v.frame
+frame_time = frame_to_time(frame)
+print(frame, frame_time) 
+#+END_SRC
+
+*** setting the current keyframe in Blender
+#+BEGIN_SRC python
+import bpy
+
+sce = bpy.context.scene
+ob = bpy.context.object
+
+for f in range(sce.frame_start, sce.frame_end+1):
+    sce.frame_set(f)
+    print("Frame %i" % f)
+
+    for pbone in ob.pose.bones:
+        print(pbone.name, pbone.matrix) # bone in object space
+#+END_SRC
+    
+*** current animation
+Not sure how to store separate animations in a single blend file or if
+that is even a good idea.
+
+ - Ok, it looks like we use the "action editor", which is accessible
+   via the "dope sheet" to create different character actions etc.
+
+ - I have a hunch that there is a way to set the current action, which
+   we would do before generating a list of timeline marks, etc.
+
+*** blindspots
+ - Vertex weight information - how to I find that?
+
+*** relevant docs
+Pose (bpy_struct)
+http://www.blender.org/documentation/blender_python_api_2_71_0/bpy.types.Pose.html
+
+PoseBone (bpy_struct)
+http://www.blender.org/documentation/blender_python_api_2_71_0/bpy.types.PoseBone.html?highlight=posebone
+
+Keyframe (bpy_struct)
+http://www.blender.org/documentation/blender_python_api_2_71_0/bpy.types.Keyframe.html
+
+Utility function for converting between coordinate spaces:
+http://www.blender.org/documentation/blender_python_api_2_70_release/bpy.types.Object.html?highlight=convert_space#bpy.types.Object.convert_space
+
+Setting current keyframe:
+https://blender.stackexchange.com/questions/8387/how-to-get-keyframe-data-from-python
+
+Getting a list of keyframe markers:
+http://blenderscripting.blogspot.com/2013/06/keyframes-and-timeline-markers.html
