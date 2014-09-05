@@ -1,9 +1,8 @@
-* Skeletal animation implementation notes
 This page proposes how skeletal animation be implemented in M.GRL, and
 contains my notes on how implementation might work, code fragments,
 and a partial conversation transcript.
 
-** Terminology
+* Terminology
 In M.GRL parlance:
 
  - A keyframe is a dictionary of bone names to transformation
@@ -13,7 +12,7 @@ In M.GRL parlance:
  - An Animation is a list of keyframes, and possibly other metadata
    (loop, play next, etc)
 
-** Mapping vertex data to pose bones
+* Mapping vertex data to pose bones
 To associate animated model data to pose bones:
 
  - The agregate model data (VBO) has an additional attribute array,
@@ -42,7 +41,7 @@ To associate animated model data to pose bones:
 ** Interpolating between keyframes and weights
 It is said that linear interpolation between matricies will cause artifacts.  I have a hunch that it wouldn't be horrible to determine the (up to) eight different possible vertex transforms, mix them in accordance to bone weights, and then mix between the two resulting points in accordance to progression between keyframes.
 
-** Accessing animation data in Blender
+* Accessing animation data in Blender
 For one, we're accessing blender's "object" entry for the rig, not the
 armature data.  So using Mr. Squeegeefeet as an example:
 
