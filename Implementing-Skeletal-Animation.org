@@ -41,6 +41,9 @@ To associate animated model data to pose bones:
 ** Interpolating between keyframes and weights
 It is said that linear interpolation between matricies will cause artifacts.  I have a hunch that it wouldn't be horrible to determine the (up to) eight different possible vertex transforms, mix them in accordance to bone weights, and then mix between the two resulting points in accordance to progression between keyframes.
 
+* Objects parented to bones
+In this case, at render time the objects MV matrix would be that of the bone.  The most ideal case has this being calculated on the CPU, so that the GPU treats this as it would the object's usual MV matrix were it unparented.  This would allow a child object's verticies to in turn have their own animation independant of the parent object's influence upon it.  However, this leaves some question as to how to interpolate between keyframes.
+
 * Accessing animation data in Blender
 For one, we're accessing blender's "object" entry for the rig, not the
 armature data.  So using Mr. Squeegeefeet as an example:
