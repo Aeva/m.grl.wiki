@@ -1,4 +1,4 @@
-* Animation Documentation
+* Skeletal animation implementation notes
 This page proposes how skeletal animation be implemented in M.GRL, and
 contains my notes on how implementation might work, code fragments,
 and a partial conversation transcript.
