@@ -13,7 +13,7 @@ In M.GRL parlance:
  - An Animation is a list of keyframes, and possibly other metadata
    (loop, play next, etc)
 
-** Vertex data to pose bones
+** Mapping vertex data to pose bones
 To associate animated model data to pose bones:
 
  - The agregate model data (VBO) has an additional attribute array,
