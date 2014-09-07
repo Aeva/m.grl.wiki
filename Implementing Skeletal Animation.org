@@ -38,6 +38,12 @@ To associate animated model data to pose bones:
  - If no animation is playing, the identity matrix is used for all
    pose bones.
 
+By coincidence, after I contrived the above, I found that "OpenGL ES 2.0 Programming Guide" outlines a similar technique which it calls "vertex skinning".  The main difference is that all matricies that might influence a model are in a "matrix pallet" (available in an array of uniforms, as 3x4 matricies that also must be orthonormal), and the up to four indices are stored as an attribute, as are the weights.
+
+This method severely limites the number of bones that may be used in a rig at once, though the internet suggests that this may be bypassed by storing the matrix pallet in a texture instead.  Another part of the internet suggests that updates to uniforms are cheap, as uniforms represent registers (likely on the same die as the CPU these days) and therefor aren't as expensive to work with as texture lookups (which are read from cache).
+
+My hunch is that the four matricies can just be provided as uniforms instead of dealing with this matrix pallet business, and maybe later add an option to alternatively use uniform buffers if such an extension is available.  If using uniforms is too grossly innefficient and isn't aleviated sufficently by proper state sorting, then I'd approach re-implementing this with some variety of matrix pallet.  In this event, I'd likely go with the uniform approach - not to store everything at once, but to be a sort of half way point between my first inclination and this.  The amount of matrix pallets generated per model would then be determined by the number of available uniforms at run time.
+
 ** Interpolating between keyframes and weights
 It is said that linear interpolation between matricies will cause artifacts.  I have a hunch that it wouldn't be horrible to determine the (up to) eight different possible vertex transforms, mix them in accordance to bone weights, and then mix between the two resulting points in accordance to progression between keyframes.
 
