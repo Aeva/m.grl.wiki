@@ -17,7 +17,6 @@ The original structure I came up with has some features that end up not correspo
       "meta" : {
           "author" : "Aeva Palecek",
           "url" : "https://github.com/aeva/m.grl",
-          "title" : "jta file example",
           "license" : "http://creativecommons.org/publicdomain/zero/1.0/",
       },
       
