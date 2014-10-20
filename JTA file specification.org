@@ -15,6 +15,7 @@ The original structure I came up with has some features that end up not correspo
       // This section would contain metadata pertaining to the file eg
       // CC license, authorship information, etc.
       "meta" : {
+          "jta_version" : 0.3, // this field is mandatory, the rest are optional
           "author" : "Aeva Palecek",
           "url" : "https://github.com/aeva/m.grl",
           "license" : "http://creativecommons.org/publicdomain/zero/1.0/",
