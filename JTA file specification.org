@@ -60,8 +60,11 @@ The original structure I came up with has some features that end up not correspo
       // gains an implicit modelview matrix; so everything can be moved
       // as a group, or the different parts can be accessed separately
       // within that.  Objects also get implicit matricies.
-      "objects" : {
-          "object_name" : {
+      "models" : {
+          "model_name" : {
+              // Index of which attribute object to target.
+              "struct" : 0,
+
               // Vertex groups are used to map vertices to bone data and
               // weights.  A vertex group may correspond to zero to four
               // bones.  It is acceptable for there to be no assigned
