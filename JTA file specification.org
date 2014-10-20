@@ -6,7 +6,7 @@ The original structure I came up with has some features that end up not correspo
 
 * Specification
 #+BEGIN_SRC javascript
-  var model = {
+  var scene = {
       // This example describes the structure of a JTA file.  JTA files
       // should be valid JSON, however.  JavaScript formatting is used
       // here to allow for comments.
@@ -21,15 +21,15 @@ The original structure I came up with has some features that end up not correspo
       },
       
   
-      // Multiple objects may be defined per model, but only one VBO
-      // will be generated per model.  They will have their own element
-      // arrays, however.  Note that all floats will be converted to
-      // Float32s at runtime, as javascript lacks a Float16Array type.
+      // The attributes section defines the available VBO structures.
+      // There should be at least one per scene.  There should only ever
+      // be one of each structure variant.
       
       // Float16 is the default storage type, though if the application
       // requires higher precision, the data may be saved as Float32
-      // instead.
-      "attributes" : {
+      // instead.  Note that all floats will be converted to Float32s at
+      // runtime, as javascript lacks a Float16Array type.
+      "attributes" : [{
           "position" : {
               // Always present.
               "type" : "Array",
@@ -37,20 +37,14 @@ The original structure I came up with has some features that end up not correspo
               "item" : 3, // vec3
               "data" : "", // base64 encoded binary array
           },
-          "tcoord" : {
-              // Maybe make this optional?  Also, Given that this stores
-              // tcoord information for ALL objects in the model, an
-              // export option may allow for everything to be stored in
-              // a megatexture... this attr array would be used in
-              // either case, but the way the data is stored is up to
-              // the exporter.  Packed scene-dependent megatextures
-              // sounds like maybe the only practical use for packed
-              // textures here...
+          "tcoord" : [{
+              // This property is optional, and represents all UV layers
+              // for the VBO.
               "type" : "Array",
               "hint" : "Float16Array",
               "item" : 2, // vec2
               "data" : "", // base64 encoded binary array
-          },
+          }],
           "weights" : {
               // Only provided when bones are present, engine should
               // default this value to all 0s if it is not present.
@@ -59,7 +53,7 @@ The original structure I came up with has some features that end up not correspo
               "item" : 4, // vec4 
               "data" : "", // base64 encoded binary array
           },
-      },
+      }],
       
   
       // State objects.  Note that when loaded up, the entire model
@@ -89,7 +83,7 @@ The original structure I came up with has some features that end up not correspo
                       "bones" : ["bone1", "bone3"],
                   },
               },
-
+  
               // The parent attribute is used to indicate that the
               // object's MV matrix is determined by an associated bone.
               // This property is optional and may be omitted.
