@@ -31,7 +31,7 @@ The original structure I came up with has some features that end up not correspo
       // instead.  Note that all floats will be converted to Float32s at
       // runtime, as javascript lacks a Float16Array type.
       "attributes" : [{
-          "vertices" {
+          "vertices" : {
               "position" : {
                   // Always present.
                   "type" : "Array",
@@ -62,7 +62,7 @@ The original structure I came up with has some features that end up not correspo
               "hint" : "Int16Array", // or something
               "item" : 1, // int
               "data" : "", // base64 encoded binary array
-          }
+          },
       }],
       
   
