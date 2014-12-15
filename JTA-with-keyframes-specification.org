@@ -1,0 +1,192 @@
+* Fair Warning
+This is a proposal of the JTA specification with the inclusion of animation keyframes.  This will see some revision, but will replace the other specification page once these features are implemented in m.grl.
+
+* Rational for the JTA format
+The original structure I came up with has some features that end up not corresponding to anything (like "vertex groups" which do not correspond to Blender's concept of vertex groups, etc).  Additionally, the "one-object-per-file deal is too restrictive for animation.  What follows below is a revised version which is more conscientious of the fact that a Blender exporter will be the primary means of creating JTA files.
+
+* Specification
+#+BEGIN_SRC javascript
+  var scene = {
+      // This example describes the structure of a JTA file.  JTA files
+      // should be valid JSON, however.  JavaScript formatting is used
+      // here to allow for comments.
+      
+  
+      // This section would contain metadata pertaining to the file eg
+      // CC license, authorship information, etc.
+      "meta" : {
+          "jta_version" : 0.3, // this field is mandatory, the rest are optional
+          "author" : "Aeva Palecek",
+          "url" : "https://github.com/aeva/m.grl",
+          "license" : "http://creativecommons.org/publicdomain/zero/1.0/",
+      },
+      
+  
+      // The attributes section defines the available VBO structures.
+      // There should be at least one per scene.  There should only ever
+      // be one of each structure variant.
+      
+      // Float16 is the default storage type, though if the application
+      // requires higher precision, the data may be saved as Float32
+      // instead.  Note that all floats will be converted to Float32s at
+      // runtime, as javascript lacks a Float16Array type.
+      "attributes" : [{
+          "vertices" : {
+              "position" : {
+                  // Always present.
+                  "type" : "Array",
+                  "hint" : "Float16Array",
+                  "item" : 3, // vec3
+                  "data" : "", // base64 encoded binary array
+              },
+              "tcoord" : [{
+                  // This property is optional, and represents all UV layers
+                  // for the VBO.
+                  "type" : "Array",
+                  "hint" : "Float16Array",
+                  "item" : 2, // vec2
+                  "data" : "", // base64 encoded binary array
+              }],
+              "weights" : {
+                  // Only provided when bones are present, engine should
+                  // default this value to all 0s if it is not present.
+                  "type" : "Array",
+                  "hint" : "Float16Array",
+                  "item" : 4, // vec4 
+                  "data" : "", // base64 encoded binary array
+              },
+          },
+          "polygons" : {
+              // Element index array.
+              "type" : "Array",
+              "hint" : "Int16Array", // or something
+              "item" : 1, // int
+              "data" : "", // base64 encoded binary array
+          },
+      }],
+      
+  
+      // State objects.  Note that when loaded up, the entire model
+      // gains an implicit modelview matrix; so everything can be moved
+      // as a group, or the different parts can be accessed separately
+      // within that.  Objects also get implicit matricies.
+      "models" : {
+          "model_name" : {
+              // Index of which attribute object to target.
+              "struct" : 0,
+  
+              // Vertex groups are used to map vertices to bone data and
+              // weights.  A vertex group may correspond to zero to four
+              // bones.  It is acceptable for there to be no assigned
+              // groups, at which point the object is an 'empty', but
+              // can be used as an attachpoint.
+              "groups" : {
+                  // Unsure if they need to be named groups - an array
+                  // might make more sense.
+                  "name" : {
+                      "start" : some_number,
+                      "count" : some_number,
+                  },
+              },
+  
+              // The parent attribute is used to indicate that the
+              // object's MV matrix is determined by an associated bone.
+              // This property is optional and may be omitted.
+              "parent" : "bone_name"
+              
+              // 'State' variables are uniform vars and textures associated
+              // with an object.  State variables can be accessed at run
+              // time for further customization.  It may make more sense to
+              // move this block into the "groups" section...?
+              "state" : {
+                  // examples of texture uniforms
+                  "texture" : {
+                      "type" : "Sampler2D",
+                      "uri" : "ref:texturename.png",
+                  },
+                  "normal" : {
+                      "type" : "Sampler2D",
+                      "uri" : "packed:831afb1be63c21f215df9217656e75fb",
+                  },
+                  "whatever" : {
+                      "type" : "SamplerCube",
+                      // presumably different uri fields for each face, but
+                      // I'm not sold on this being in the spec unless
+                      // blender has support for sampler cubes in a way that
+                      // the exporter would find meaningful.
+                  },
+                  
+                  // other uniforms
+                  "some_var" : { 
+                      "type" : "Number",
+                      "data" : 14900.0,
+                  }
+              },
+  
+              // Extra information.  For example, to indicate that a
+              // particular object is used for physics calculation, or
+              // has some other property associated to it that has
+              // nothing to do with the GPU.  This part is intentionally
+              // left unstructured.
+              "extra" : {
+              },
+          },
+      },
+      
+      
+      // named bones - matricies and the likes for animation - and
+      // possibly keyframes and other animation info.
+      "bones" : {
+          "bone1" : {
+              // Leaving this open ended right now because I need to go
+              // back through my notes.  My suspicion is that this will
+              // be an object containing an array of 4x4 matrices, and
+              // some data describing animation pacing.  It would nice
+              // to be able to give different loops and animation
+              // lengths per bone (eg, so a scene could have trees
+              // swaying, but also have a water wheel moving at a
+              // different rate).  Depends on how hard it would be to
+              // set this up in blender.
+          }
+      },
+      
+      
+      // Here is where to store images may be embedded.  The 'key' is an
+      // md5 checksum of the file, so that if multiple model files pack
+      // the same image for some reason, it only needs to be stored in
+      // memory once by the engine.
+      "packed_data" : {
+          "831afb1be63c21f215df9217656e75fb" : "base64blob",
+      },
+  
+      
+      // Extra data that might need to be associated with the file, but
+      // has nothing to do with the main spec.  For example, indicating
+      // where a particle effect should happen, or attaching a script,
+      // or a hint for physics, weather, etc - stuff that isn't sent to
+      // the GPU, but would be helpful to give to the game engine.
+      "extra" = {
+      },
+  };
+#+END_SRC
+
+* Other Notes
+** type class notation
+In situations where data being described is intended to be uploaded as a uniform or attribute, the information is structured like so:
+{type:"type_hint", "data":some_value}
+
+In some cases, it may be obvious that there should only be, say, Float32Arrays or Float16Arrays, but in the interest of flexibility, this format should be used consistently for things that need to be uploaded to the GPU.  Essentially the type hint means that the data would be used to populate something like a class, and that there are different implied fields that are associated to it.
+
+Now, for scalar values, it is likely not worth it to base64 encode them. As such, it may be best to just give them the type "Number" or "scalar" or something, and let JavaScript coerce it into the right shape.
+** surface normals and facing
+Vertices in a face are ordered counter clockwise to indicate facing to be consistent with OpenGL ES2's default behavior.
+
+As for per-vertex normals, I think they should be calculated at load time ([[https://math.stackexchange.com/questions/305642/how-to-find-surface-normal-of-a-triangle][more information on how to do this here]]).  This has the benefit of reducing information that has to be sent over the network, whereas the tradeoff is increasing the complexity of libraries that use jta files.  Performance loss is overall minimal since this only needs to be calculated at load time, and the overall computation is simple.
+
+An option for smooth normals should exist, probably on either the vertex group or the object itself.  This should be whatever makes more sense in blender.
+
+** empties and attach points
+The concept of "attach points" is absent from the file format.  Instead, a given model instance may be parented to one of the objects in another model instance.  Empty objects are allowed, which may be parented to bones. While empties do not display anything on their own, they allow potentially unrelated entities to be parented to a model's aramature.  An example of this is if a player lifts up an entity in a room (such as another player) - the player can be shown as carrying that entity in a way respective to the player's animation.
+
+** skeletal animation
+While the specifics are at the moment not defined here, there are two ways in which armature may be used to animate a model.  The first way is for objects to be parented to a bone - in which case the object is influenced by the bone's transformation matrix.  The second way is for verticies to be influenced by up to four bones (via the 'weights' attribute).  The relevant transformation matrices are provided to the shader program at run time via uniform vars, and the weights attribute is used to interpolate the correct result.  (Eg, the matricies are applied individually and their results are mixed, unless this ends up being a bad idea).
