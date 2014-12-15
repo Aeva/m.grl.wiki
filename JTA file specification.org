@@ -1,5 +1,5 @@
 * Fair Warning
-The specification outlined here is currently being implemented as a Blender exporter in [[https://github.com/Aeva/m.grl/issues/21][Issue #21]], and M.GRL does not currently consume this version of the .JTA format ([[https://github.com/Aeva/m.grl/issues/22][Issue #22]]).  Everything that follows is subject to change without notice until Milestone One is complete.
+This document more or less reflects the current implementation in the file format as seen in the master branch.  It is lacking in several key features, and will be revised in the future.
 
 * Rational
 The original structure I came up with has some features that end up not corresponding to anything (like "vertex groups" which do not correspond to Blender's concept of vertex groups, etc).  Additionally, the "one-object-per-file deal is too restrictive for animation.  What follows below is a revised version which is more conscientious of the fact that a Blender exporter will be the primary means of creating JTA files.
