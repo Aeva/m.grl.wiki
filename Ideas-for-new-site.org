@@ -1,0 +1,48 @@
+An idea for the M.GRL website. The bulk of the
+content is on a single html page (or maybe a jinja template or
+something), which features a fullscreen canvas element, and some
+divs on top of it, and some navigation links, probably contained in a
+box somewheres.
+
+If there is a selector for #id_links, then the parts of the site can
+be shown / hidden and be more or less linkable.  When a nav link is
+clicked, it'll cause the old content to hide, the new content to show,
+and the background camera to animate to a new location of some kind.
+
+This could be able to fail gracefully; a browser with JS off will
+still be able to click the links; and a browser with CSS off will just
+see the entire page.
+
+We probably want something different rendered underneath the content
+boxes than in the rest of the scene; render once or twice to a buffer,
+and then render a 3rd time to scale up and possibly also stencil test
+and maybe blur.
+
+-
+
+Some ideas for the background scene:
+
+*** winter village
+First of the ideas, but not well developed.  Starting position shows a
+small snow-covered village, and then there are different focal
+points. etc.  Yawn.
+
+*** brownstone street
+This would be something like clark street but with the establishments
+such as the cafe "Jacob Actors" (previously "Cafe Volta") and other
+fare.  There would probably be a zoom in on a store front, a person
+trying to pull back a dog from harassing another woman, and - idk -
+maybe a person tripping and dropping a pile of papers.  This would
+probably be the most fun of the bunch to do, and most likely to
+benefit from depth of field in making it look sexy.
+
+*** magnification
+The outter most focal point shows a city scene.  Inner most shows,
+say, a microscopic event.  Intermidary scene shows some people looking
+all noir under a street lamp.
+
+This scene would have 3 models, and when changing zoom levels, some
+amount of blurring should probably happen.  The trick is compositing
+the transitions together so they look connected.
+
+
