@@ -77,7 +77,9 @@ coordinates, which in turn become the model's local coordinates in
 M.GRL.  In which case, the code probably looks more like:
 
  > rig = bpy.data.objects['rig']
+
  > bone_matrix = rig.pose.bones['eye.L'].matrix * rig.matrix_world
+
  > vertex = [wherever vertex.co is] * mesh.object.matrix
 
 *** conversation reference (partial transcript)
