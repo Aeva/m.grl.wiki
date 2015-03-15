@@ -134,20 +134,101 @@ The original structure I came up with has some features that end up not correspo
       },
       
       
-      // named bones - matricies and the likes for animation - and
-      // possibly keyframes and other animation info.
-      "bones" : {
-          "bone1" : {
-              // Leaving this open ended right now because I need to go
-              // back through my notes.  My suspicion is that this will
-              // be an object containing an array of 4x4 matrices, and
-              // some data describing animation pacing.  It would nice
-              // to be able to give different loops and animation
-              // lengths per bone (eg, so a scene could have trees
-              // swaying, but also have a water wheel moving at a
-              // different rate).  Depends on how hard it would be to
-              // set this up in blender.
+      // Bones in blender are exported as 'empties' in M.GRL.  Empties
+      // are simply GraphNode instances with no associated rendering data.
+      // In this example, we have an armature object, called "rig" which has
+      // two associated bones.  All three entities are exported as empties.
+      "empties" : {
+         "rig": {
+          "parent": null,
+          "state": {
+            "world_matrix": {
+              "data": "ADwAAAAAAAAAAAA8AAAAAAAAAAAAPAAAAAAAAAAAADw=",
+              "type": "Array",
+              "item": 4,
+              "hint": "Float16Array"
+            }
+          },
+          "extra": {
+            "rotation": {
+              "z": 0.0,
+              "y": -0.0,
+              "x": 0.0
+            },
+            "scale": {
+              "z": 1.0,
+              "y": 1.0,
+              "x": 1.0
+            },
+            "position": {
+              "z": 0.0,
+              "y": 0.0,
+              "x": 0.0
+            }
           }
+        },
+        "rig:bone:root": {
+          "parent": "rig",
+          "bone": "root",
+          "state": {
+            "world_matrix": {
+              "data": "ALwAAAOAAAAAAAC8AAAAAAOAAAAAPAAAAAAAAAAAADw=",
+              "type": "Array",
+              "item": 4,
+              "hint": "Float16Array"
+            }
+          },
+          "bone_parent": null,
+          "extra": {
+            "scale": {
+              "z": 1.0,
+              "y": 1.0,
+              "x": 1.0
+            },
+            "quaternion": {
+              "z": 1.0,
+              "y": 0.0,
+              "x": -8.195638656616211e-08,
+              "w": 0.0
+            },
+            "position": {
+              "z": 0.0,
+              "y": 0.0,
+              "x": 0.0
+            }
+          }
+        },
+        "rig:bone:body": {
+          "parent": "rig:bone:root",
+          "bone": "body",
+          "state": {
+            "world_matrix": {
+              "data": "ALwAAAUAAAAAAAC8AAAAAAUAAAAAPAAAAAAAAFY\/ADw=",
+              "type": "Array",
+              "item": 4,
+              "hint": "Float16Array"
+            }
+          },
+          "bone_parent": "rig:bone:root",
+          "extra": {
+            "scale": {
+              "z": 1.0,
+              "y": 1.0,
+              "x": 1.0
+            },
+            "quaternion": {
+              "z": 0.0,
+              "y": -2.3295218909424875e-07,
+              "x": 0.0,
+              "w": 1.0
+            },
+            "position": {
+              "z": 1.8342723846435547,
+              "y": 0.0,
+              "x": -3.006606732469663e-07
+            }
+          }
+        }
       },
       
       
