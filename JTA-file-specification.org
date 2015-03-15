@@ -289,3 +289,5 @@ An option for smooth normals should exist, probably on either the vertex group o
 
 ** empties and attach points
 The concept of "attach points" is absent from the file format.  Instead, a given model instance may be parented to one of the objects in another model instance.  Empty objects are allowed, which may be parented to bones. While empties do not display anything on their own, they allow potentially unrelated entities to be parented to a model's aramature.  An example of this is if a player lifts up an entity in a room (such as another player) - the player can be shown as carrying that entity in a way respective to the player's animation.
+
+Note that bones exported from blender have the Y axis as "up" for some reason, so if you parent an object to a bone-empty, it will need to be rotated accordingly.
