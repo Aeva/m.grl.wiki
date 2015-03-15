@@ -230,6 +230,27 @@ The original structure I came up with has some features that end up not correspo
           }
         }
       },
+
+
+      "ani" : {
+          "animation_name" : [
+              // A list of all key frame objects in this time line
+              {
+                  // when the key frame takes effect
+                  "stamp" : 0.5,
+  
+                  // object influenced
+                  "name" : "some_model_node_name",
+  
+                  // map of what properties to be changed on this frame
+                  "state" : {
+                      "x" : 25,
+                  },
+              },
+  
+              // ...
+          ],
+      },
       
       
       // Here is where to store images may be embedded.  The 'key' is an
